@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, "D2Coding", monospace;
+  --color-paper: #f4f6f5;
+  --color-ink: #17211f;
+  --color-muted: #56635f;
+  --color-rule: #cbd4d0;
+  --color-proof: #c0261c;
+  --color-hold: #7a4a00;
+  --color-hold-bg: #fff3d6;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  word-break: keep-all;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
