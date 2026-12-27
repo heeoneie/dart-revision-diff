@@ -32,7 +32,7 @@ export function QueryPanel({ pair, question, onAsk, showAnswer }: {
           value={draft}
           maxLength={300}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="예: A기업 정정 공시에서 영업이익이 얼마나 바뀌었나?"
+          placeholder={pair.source === "sample" ? "예: A기업 정정 공시에서 영업이익이 얼마나 바뀌었나?" : "예: 영업이익이 얼마나 바뀌었나?"}
           className="min-w-0 flex-1 rounded border border-muted bg-white px-3 py-2"
         />
         <button type="submit" className="shrink-0 cursor-pointer rounded bg-ink px-4 py-2 font-semibold text-white">

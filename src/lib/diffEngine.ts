@@ -1,5 +1,5 @@
 import type {
-  Basis, DiffResult, Filing, HeldItem, HoldReason, ItemDiff, Scope, SideValue, Unit,
+  Basis, DiffResult, Filing, HeldItem, HeldValue, HoldReason, ItemDiff, Scope, SideValue, Unit,
 } from "./types";
 
 const UNIT_WON: Record<Unit, bigint> = {
@@ -116,36 +116,56 @@ function diffItem(
   };
 }
 
+/** 단위가 다른 것은 맞추면 되지만, 단위를 모르면 맞출 수 없다. */
+function checkUnit(a: Filing, b: Filing): HoldReason[] {
+  if (a.unit !== null && b.unit !== null) return [];
+  return [{
+    code: "UNIT_UNKNOWN",
+    message: "금액 단위를 확인하지 못해 차액 계산을 보류했습니다.",
+    explanation: "단위를 모르면 두 금액을 같은 단위로 맞출 수 없습니다.",
+    original: a.unit ?? "확인 안 됨",
+    revised: b.unit ?? "확인 안 됨",
+    resolution: "두 공시 원문에서 원화 금액 단위를 확인해 주세요.",
+  }];
+}
+
 /**
  * 원공시와 정정본을 비교한다.
  * 기준이 하나라도 다르거나 확인되지 않으면 뺄셈을 하지 않고 보류 사유를 돌려준다.
  */
 export function diffFilings(original: Filing, revised: Filing): DiffResult {
-  const side = (f: Filing, id: string) => {
-    const item = f.items.find((i) => i.id === id);
-    if (!item) return null;
-    const { won, resolution } = parseAmount(item.value, f.unit);
-    return { label: item.label, resolution, value: { raw: item.value, unit: f.unit, won } };
-  };
+  const holdReasons = [...checkBasis(original.basis, revised.basis), ...checkUnit(original, revised)];
   const ids = [...new Set([...original.items, ...revised.items].map((i) => i.id))];
-  const rows = ids.map((id) => {
-    const a = side(original, id);
-    const b = side(revised, id);
-    return { id, label: (b ?? a)!.label, a, b };
-  });
+  const itemOf = (f: Filing, id: string) => f.items.find((i) => i.id === id);
+  const labelOf = (id: string) => (itemOf(revised, id) ?? itemOf(original, id))!.label;
 
-  const holdReasons = checkBasis(original.basis, revised.basis);
-  if (holdReasons.length > 0) {
-    const items: HeldItem[] = rows.map(({ id, label, a, b }) => ({
-      id, label, original: a?.value ?? null, revised: b?.value ?? null,
+  if (holdReasons.length > 0 || original.unit === null || revised.unit === null) {
+    const held = (f: Filing, id: string): HeldValue | null => {
+      const raw = itemOf(f, id)?.value;
+      if (raw === undefined) return null;
+      return f.unit === null ? { raw, unit: null, won: null } : { raw, unit: f.unit, won: toWon(raw, f.unit) };
+    };
+    const items: HeldItem[] = ids.map((id) => ({
+      id, label: labelOf(id), original: held(original, id), revised: held(revised, id),
     }));
     return { status: "held", holdReasons, items };
   }
 
+  const side = (f: Filing, unit: Unit, id: string) => {
+    const raw = itemOf(f, id)?.value;
+    if (raw === undefined) return null;
+    const { won, resolution } = parseAmount(raw, unit);
+    return { resolution, value: { raw, unit, won } };
+  };
+  const units = { original: original.unit, revised: revised.unit };
+
   return {
     status: "compared",
     unitNormalized: original.unit !== revised.unit,
-    items: rows.map(({ id, label, a, b }): ItemDiff => {
+    items: ids.map((id): ItemDiff => {
+      const label = labelOf(id);
+      const a = side(original, units.original, id);
+      const b = side(revised, units.revised, id);
       if (!a) return { id, label, kind: "added", original: null, revised: b!.value };
       if (!b) return { id, label, kind: "removed", original: a.value, revised: null };
       // 자릿수가 같으면 표시된 차이가 곧 정정된 차이다. 다르면 더 거친 쪽의 한 눈금까지는

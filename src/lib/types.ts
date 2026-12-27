@@ -31,21 +31,28 @@ export interface ExcerptHeader {
 export interface Filing {
   receiptNo: string;
   title: string;
-  /** YYYY-MM-DD HH:mm (한국 시각) */
+  /** YYYY-MM-DD HH:mm (한국 시각). 실제 공시는 접수일만 알 수 있어 YYYY-MM-DD */
   filedAt: string;
+  /** DART 뷰어 주소. 샘플에는 없다. */
+  url?: string;
   basis: Basis;
-  unit: Unit;
+  /** null은 단위를 확인하지 못했다는 뜻이다. */
+  unit: Unit | null;
   excerptHeader: ExcerptHeader;
   items: LineItem[];
 }
 
 export interface RevisionPair {
   id: string;
-  caseLabel: string;
+  source: "sample" | "opendart";
+  /** 샘플의 케이스 이름. 실제 공시는 null */
+  caseLabel: string | null;
   company: string;
   topic: string;
   /** 정정신고서에 적힌 정정사유 */
   statedReason: string;
+  /** 원문을 읽으면서 확인하지 못한 것 */
+  warnings?: string[];
   original: Filing;
   revised: Filing;
 }
@@ -55,7 +62,8 @@ export type HoldCode =
   | "PERIOD_TYPE_MISMATCH"
   | "PERIOD_RANGE_MISMATCH"
   | "CURRENCY_MISMATCH"
-  | "BASIS_UNKNOWN";
+  | "BASIS_UNKNOWN"
+  | "UNIT_UNKNOWN";
 
 export interface HoldReason {
   code: HoldCode;
@@ -92,12 +100,15 @@ export type ItemDiff =
   | { id: string; label: string; kind: "added"; original: null; revised: SideValue }
   | { id: string; label: string; kind: "removed"; original: SideValue; revised: null };
 
+/** 보류 상태의 금액. 단위를 모르면 원 단위로 바꿀 수 없다. */
+export type HeldValue = SideValue | { raw: string; unit: null; won: null };
+
 /** 보류 결과의 항목. 차액 필드가 타입에 아예 없다. */
 export interface HeldItem {
   id: string;
   label: string;
-  original: SideValue | null;
-  revised: SideValue | null;
+  original: HeldValue | null;
+  revised: HeldValue | null;
 }
 
 export type DiffResult =

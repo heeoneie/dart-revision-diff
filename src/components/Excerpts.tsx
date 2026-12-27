@@ -43,7 +43,7 @@ export function Excerpts({ pair, diff }: { pair: RevisionPair; diff: DiffResult 
   const marked = highlights(diff);
   return (
     <section aria-label="원문 발췌">
-      <h3 className="font-bold">근거 원문 (가상 문서)</h3>
+      <h3 className="font-bold">{pair.source === "sample" ? "근거 원문 (가상 문서)" : "근거 원문 발췌"}</h3>
       <div className="mt-3 grid gap-4 sm:grid-cols-2">
         <Side name="원공시" side="original" filing={pair.original} marked={marked} />
         <Side name="정정본" side="revised" filing={pair.revised} marked={marked} />

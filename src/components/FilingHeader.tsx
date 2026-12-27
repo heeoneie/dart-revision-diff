@@ -7,7 +7,7 @@ function Side({ name, filing }: { name: string; filing: Filing }) {
       <dt className="text-sm text-muted">{name} · {filing.filedAt}</dt>
       <dd className="mt-1 font-semibold">{filing.title}</dd>
       <dd className="mt-1 text-sm">{describeBasis(filing.basis)}</dd>
-      <dd className="text-sm">단위 {filing.unit} · 접수번호 {filing.receiptNo}</dd>
+      <dd className="text-sm">단위 {filing.unit ?? "확인 안 됨"} · 접수번호 {filing.receiptNo}</dd>
     </div>
   );
 }

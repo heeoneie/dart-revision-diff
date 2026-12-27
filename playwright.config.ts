@@ -20,5 +20,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     timeout: 180_000,
     reuseExistingServer: false,
+    // .env.local에 키가 있어도 E2E는 실제 OpenDART를 부르지 않는다.
+    env: { OPENDART_API_KEY: "" },
   },
 });

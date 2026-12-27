@@ -25,7 +25,7 @@ const NOT_COVERED = /자산|부채|자본|매출채권|매출원가|매출총이
 /** 질문에 적힌 회사. "가온전자", "A기업", "케이스 A"를 알아본다. */
 function mentionedPairs(q: string): RevisionPair[] {
   const letters = [...q.matchAll(/케이스([A-D])|([A-D])(?:기업|회사|사)/gi)].map((m) => (m[1] ?? m[2])!.toUpperCase());
-  return SAMPLES.filter((s) => q.includes(s.company) || letters.includes(s.caseLabel.slice(-1)));
+  return SAMPLES.filter((s) => q.includes(s.company) || letters.includes(s.caseLabel?.slice(-1) ?? ""));
 }
 
 /** 질문이 가리키는 공시. 회사가 없으면 current, 둘 이상이면 고르지 않고 null. */
@@ -97,7 +97,7 @@ export function answerQuestion(question: string, pair: RevisionPair): QueryAnswe
 
   if (intent === "item") {
     const found = diff.items.filter((i) => itemIds.includes(i.id));
-    return done(found.length ? found.map(describeItem).join("\n") : "두 공시 모두에 해당 항목이 기재되어 있지 않습니다.");
+    return done(found.length ? found.map(describeItem).join("\n") : "두 공시에서 해당 항목을 확인하지 못했습니다.");
   }
 
   const changed = diff.items.filter((i) => i.kind !== "unchanged" && i.kind !== "within_rounding");

@@ -24,7 +24,7 @@ const YEAR = "2025.01.01부터 2025.12.31까지";
 /** 회사명, 접수번호, 금액, 원문 발췌는 모두 지어낸 값이다. 실제 공시가 아니다. */
 export const SAMPLES: RevisionPair[] = [
   {
-    id: "normal", caseLabel: "케이스 A", company: "가온전자", topic: "같은 기준의 정정",
+    id: "normal", source: "sample", caseLabel: "케이스 A", company: "가온전자", topic: "같은 기준의 정정",
     statedReason: "재고자산 평가손실 추가 반영",
     original: {
       receiptNo: "SAMPLE-0001", title: "사업보고서 (2025.12)", filedAt: "2026-03-18 16:42",
@@ -38,7 +38,7 @@ export const SAMPLES: RevisionPair[] = [
     },
   },
   {
-    id: "unit", caseLabel: "케이스 B", company: "한빛식품", topic: "백만원에서 억원으로 단위 변경",
+    id: "unit", source: "sample", caseLabel: "케이스 B", company: "한빛식품", topic: "백만원에서 억원으로 단위 변경",
     statedReason: "매출채권 손실충당금 과소 계상 정정 및 표시 단위 변경",
     original: {
       receiptNo: "SAMPLE-0003", title: "사업보고서 (2025.12)", filedAt: "2026-03-20 15:58",
@@ -52,7 +52,7 @@ export const SAMPLES: RevisionPair[] = [
     },
   },
   {
-    id: "scope", caseLabel: "케이스 C", company: "도담바이오", topic: "별도와 연결 기준 불일치",
+    id: "scope", source: "sample", caseLabel: "케이스 C", company: "도담바이오", topic: "별도와 연결 기준 불일치",
     statedReason: "종속회사 편입에 따른 연결재무제표 기준 재작성",
     original: {
       receiptNo: "SAMPLE-0005", title: "사업보고서 (2025.12)", filedAt: "2026-03-23 17:31",
@@ -67,7 +67,7 @@ export const SAMPLES: RevisionPair[] = [
     },
   },
   {
-    id: "period", caseLabel: "케이스 D", company: "누리물류", topic: "분기와 누적 기간 불일치",
+    id: "period", source: "sample", caseLabel: "케이스 D", company: "누리물류", topic: "분기와 누적 기간 불일치",
     statedReason: "손익 항목 기재 기간 정정 (3개월에서 누적으로)",
     original: {
       receiptNo: "SAMPLE-0007", title: "분기보고서 (2026.09)", filedAt: "2026-11-13 16:49",

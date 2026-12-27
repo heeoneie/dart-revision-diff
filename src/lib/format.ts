@@ -1,5 +1,5 @@
 import { describePeriod, SCOPE_LABEL } from "./diffEngine";
-import type { Basis, SideValue } from "./types";
+import type { Basis, HeldValue } from "./types";
 
 /** 원 단위 정수를 억원으로 적는다. 1억원 미만은 만원 또는 원으로 내려간다. */
 export function formatWon(won: bigint, opts: { sign?: boolean } = {}): string {
@@ -16,7 +16,7 @@ export function formatPct(pct: number): string {
   return `${pct > 0 ? "+" : pct < 0 ? "−" : ""}${Math.abs(pct)}%`;
 }
 
-export const formatSide = (v: SideValue | null): string => (v ? `${v.raw}${v.unit}` : "기재 없음");
+export const formatSide = (v: HeldValue | null): string => (v ? `${v.raw}${v.unit ?? " (단위 확인 안 됨)"}` : "기재 없음");
 
 export function describeBasis(b: Basis): string {
   const scope = b.scope ? SCOPE_LABEL[b.scope] : "범위 확인 안 됨";

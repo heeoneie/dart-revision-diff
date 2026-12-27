@@ -40,7 +40,7 @@ describe("원문 근거", () => {
       expect(f.items.map((i) => i.label)).toEqual(["매출액", "영업이익", "당기순이익"]);
       for (const i of f.items) expect(i.excerpt).toContain(i.value);
       expect(f.filedAt).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
-      expect(f.excerptHeader.unit).toContain(f.unit);
+      expect(f.excerptHeader.unit).toContain(f.unit!);
       expect(f.excerptHeader.statement).toContain("손익계산서");
     }
   });

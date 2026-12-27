@@ -1,12 +1,12 @@
 import { diffFilings } from "./diffEngine";
 import { answerQuestion, comparisonReason } from "./query";
-import type { Filing, ItemDiff, RevisionPair, SideValue } from "./types";
+import type { Filing, HeldValue, ItemDiff, RevisionPair } from "./types";
 
 const source = (f: Filing) => ({
-  receiptNo: f.receiptNo, title: f.title, filedAt: f.filedAt, unit: f.unit, basis: f.basis,
+  receiptNo: f.receiptNo, title: f.title, url: f.url ?? null, filedAt: f.filedAt, unit: f.unit, basis: f.basis,
 });
 // 큰 금액이 JSON 숫자에서 깨지지 않도록 원 단위 금액은 문자열로 내보낸다.
-const value = (v: SideValue | null) => v && { raw: v.raw, unit: v.unit, won: v.won.toString() };
+const value = (v: HeldValue | null) => v && { raw: v.raw, unit: v.unit, won: v.won?.toString() ?? null };
 
 const deltaOf = (i: ItemDiff) =>
   i.kind === "added" || i.kind === "removed"
@@ -19,7 +19,7 @@ const deltaOf = (i: ItemDiff) =>
 /** supports: 이 원문이 뒷받침하는 판단. "basis" 또는 항목 id */
 function citationsOf(side: "original" | "revised", f: Filing) {
   const { section, statement, period, unit } = f.excerptHeader;
-  const at = { side, receiptNo: f.receiptNo, section };
+  const at = { side, receiptNo: f.receiptNo, url: f.url ?? null, section };
   return [
     { ...at, supports: "basis", text: `${statement} / ${period} / ${unit}` },
     ...f.items.map((i) => ({ ...at, supports: i.id, text: i.excerpt })),
@@ -31,8 +31,8 @@ export function toAgentOutput(pair: RevisionPair, question?: string) {
   const diff = diffFilings(pair.original, pair.revised);
   return {
     schemaVersion: "1.0",
-    isSampleData: true,
-    sampleId: pair.id,
+    isSampleData: pair.source === "sample",
+    sampleId: pair.source === "sample" ? pair.id : null,
     caseLabel: pair.caseLabel,
     company: pair.company,
     comparable: diff.status === "compared",
@@ -46,6 +46,7 @@ export function toAgentOutput(pair: RevisionPair, question?: string) {
     })),
     ...(question && { query: { question, ...answerQuestion(question, pair) } }),
     statedReason: pair.statedReason,
+    warnings: pair.warnings ?? [],
     citations: [...citationsOf("original", pair.original), ...citationsOf("revised", pair.revised)],
     sources: { original: source(pair.original), revised: source(pair.revised) },
   };
