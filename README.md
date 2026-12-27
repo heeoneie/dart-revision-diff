@@ -2,6 +2,8 @@
 
 원공시와 정정본을 나란히 놓고 무엇이 바뀌었는지 보여주는 프로토타입입니다. 두 공시의 기준이 다르면 차액을 계산하지 않고, 비교할 수 없는 이유를 먼저 보여줍니다.
 
+**라이브 데모:** https://dart-revision-diff.vercel.app
+
 API 키나 환경 변수 없이 실행됩니다. **내장 샘플의 회사명, 접수번호, 금액, 원문 발췌는 모두 가상이며 실제 공시가 아닙니다.**
 
 ## 실행
@@ -92,20 +94,23 @@ npx playwright install chromium   # 처음 한 번
 npm run test:e2e
 ```
 
-2026-12-27, Windows 10, Node.js 26에서 실행한 결과입니다.
+배포된 주소를 검증하려면 `E2E_BASE_URL`에 주소를 넣고 `npm run test:e2e`를 실행합니다.
+
+2026-12-28, Windows 10, Node.js 26에서 실행한 결과입니다.
 
 | 검증 | 결과 |
 | --- | --- |
 | Vitest 단위 테스트 | 79건 통과 |
 | Playwright E2E | 18건 통과 (9개 시나리오 × 데스크톱, 모바일 크기 Chromium) |
+| 라이브 URL 대상 E2E | 같은 18건 통과 |
 | 타입 검사, 프로덕션 빌드 | 통과 |
 | `npm audit` | 알려진 취약점 0건 |
 
-E2E는 개발 서버가 아니라 프로덕션 빌드를 띄워 실행합니다. `package.json`의 `overrides`는 Next.js 15가 고정한 PostCSS의 알려진 취약점을 피하려고 넣었습니다.
+로컬 E2E는 개발 서버가 아니라 프로덕션 빌드를 띄워 실행합니다. `package.json`의 `overrides`는 Next.js 15가 고정한 PostCSS의 알려진 취약점을 피하려고 넣었습니다.
 
 ## Vercel 배포
 
-레포지토리를 Vercel에서 Import하면 Next.js로 인식됩니다. 환경 변수나 추가 설정은 없습니다. 아직 실제로 배포해 보지는 않았습니다.
+레포지토리를 Vercel에서 Import하면 Next.js로 인식됩니다. 환경 변수나 추가 설정은 없습니다.
 
 ## 가정과 한계
 
